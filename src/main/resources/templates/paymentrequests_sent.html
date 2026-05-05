@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+        layout:decorate="~{/layout.html}">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<div layout:fragment="contents">
+    <section class="paymentsList">
+        <h2>People that owe me</h2>
+        <p id="no_payment_requests_sent" th:if="${areYouOwed}">Nobody owes you anything!</p>
+    </section>
+    <table th:unless="${areYouOwed}">
+        <thead>
+        <tr>
+            <th>Who</th>
+            <th>What</th>
+            <th>Due in (days)</th>
+            <th>How Much</th>
+        </tr>
+        </thead>
+        <tbody >
+        <th:block th:each="paymentRequest : ${paymentRequests}">
+            <tr>
+                <td th:id="'paymentrequest_who_' + ${paymentRequest.id}"
+                    th:text="${paymentRequest.personWhoShouldPayBack.getName()}"></td>
+                <td th:id="'paymentrequest_date_' + ${paymentRequest.id}"
+                    th:text="${paymentRequest.expense.description}"></td>
+                <td th:id="'paymentrequest_paid_' + ${paymentRequest.id}"
+                    th:with="result=${paymentRequest.dueDate.getDayOfYear() - today.getDayOfYear()}">
+                    <span th:text="${result}"></span>
+                </td>
+                <td th:id="'paymentrequest_amount_' + ${paymentRequest.id}" th:text="${paymentRequest.amountToPay}"></td>
+            </tr>
+        </th:block>
+        <tr>
+            <td colspan="4"><hr></td>
+        </tr>
+
+        <tr>
+            <td colspan="3"> Total Unpaid</td>
+            <td id="grand_total" th:text="${totalPaymentRequests}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

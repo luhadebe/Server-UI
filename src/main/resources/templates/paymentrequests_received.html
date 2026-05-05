@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{/layout.html}">
+<head></head>
+<body>
+<div layout:fragment="contents">
+    <section>
+        <h2>People that you owe</h2>
+        <p id="no_payment_requests_received" th:if="${whoDoYouOwe}">You don't owe anyone anything!</p>
+    </section>
+    <table th:unless="${whoDoYouOwe}">
+        <thead>
+        <th>Who</th>
+        <th>What</th>
+        <th>Due in (days)</th>
+        <th>How Much</th>
+        </thead>
+        <tbody>
+        <th:block th:each="paymentRequest, pRStat : ${yourPaymentRequests}">
+            <tr>
+                <td th:text="${paymentRequest.getPersonRequestingPayment().getName()}"></td>
+                <td th:text="${paymentRequest.expense.description}"></td>
+                <td th:id="'paymentrequest_paid_' + ${paymentRequest.id}"
+                    th:with="result=${paymentRequest.dueDate.getDayOfYear() - today.getDayOfYear()}">
+                    <span th:text="${result}"></span>
+                </td>
+                <td th:text="${paymentRequest.amountToPay}"></td>
+                <td th:id="'paid_' + ${pRStat.count}" th:unless="${paymentRequest.isPaid()}">
+                    <form method="post" action="/payment.action">
+                        <input  type="submit" value="Pay"/>
+                        <input type="hidden" id="id" name="id"  th:value="${paymentRequest.id}"/>
+                    </form>
+                </td>
+                <td th:id="'paid_' + ${pRStat.count}" th:if="${paymentRequest.isPaid()}"></td>
+            </tr>
+        </th:block>
+        <tr>
+            <td colspan="5"><hr></td>
+        </tr>
+
+        <tr>
+            <td colspan="3"> Total Unpaid</td>
+            <td id="grand_total" th:text="${totalPaymentRequests}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

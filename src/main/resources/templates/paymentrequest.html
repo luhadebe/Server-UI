@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+        layout:decorate="~{/layout.html}">>
+<head></head>
+<body>
+<div layout:fragment="contents">
+    <section>
+        <h2>Submit a payment request for the following expense</h2>
+    </section>
+    <table>
+        <tbody>
+        <tr>
+            <td>Date</td>
+            <td id="expense_date" th:text="${expense.date}" ></td>
+        </tr>
+        <tr>
+            <td>Description</td>
+            <td id="expense_description" th:text="${expense.description}" ></td>
+        </tr>
+        <tr>
+            <td>Amount</td>
+            <td id="expense_amount" th:text="${expense.amount}" ></td>
+        </tr>
+        </tbody>
+    </table>
+    <section >
+        <h2 th:unless="${#lists.isEmpty(paymentRequests)}">Previous Payment Requests for this expense</h2>
+    </section>
+    <table th:unless="${#lists.isEmpty(paymentRequests)}">
+        <thead>
+        <th>Who</th>
+        <th>Due</th>
+        <th>Paid</th>
+        <th>How Much</th>
+        </thead>
+        <th:block th:each="paymentRequest : ${paymentRequests}">
+            <tbody>
+            <tr>
+                <td th:id="'paymentrequest_who_' + ${paymentRequest.id}"
+                    th:text="${paymentRequest.personWhoShouldPayBack.getName()}">
+                </td>
+                <td th:id="'paymentrequest_date_' + ${paymentRequest.id}" th:text="${paymentRequest.dueDate}" ></td>
+                <td th:id="'paymentrequest_paid_' + ${paymentRequest.id}">
+                        <span th:if="${paymentRequest.isPaid}">
+                            <span th:text="Yes"></span>
+                        </span>
+                    <span th:unless="${paymentRequest.isPaid}">
+                            <span th:text="No"></span>
+                        </span>
+                </td>
+                <td th:id="'paymentrequest_amount_' + ${paymentRequest.id}" th:text="${paymentRequest.amountToPay}" ></td>
+            </tr>
+            </tbody>
+        </th:block>
+        <tr>
+            <td colspan="6"><hr></td>
+        </tr>
+
+        <tr>
+            <td colspan="5"> Total Amount of Payments Requested</td>
+            <td id="total_paymentrequests" th:text="${totalPaymentRequests}"></td>
+        </tr>
+    </table>
+    <form method="post" action="/paymentrequest.action">
+        <label for="email">The email address of the person that should pay you</label>
+        <input type="text" id="email" name="email" required><br>
+
+        <label for="amount" th:text="'The amount the should pay (maximum ' + ${expense.amount} + ')'"></label>
+        <input type="number" id="amount" name="amount" required><br>
+
+        <label for="due_date">By when must this claim be settled (dd/mm/yyyy)</label>
+        <input type="text" id="due_date" name="due_date" pattern="\d{2}/\d{2}/\d{4}" placeholder="dd/mm/yyy" required><br>
+
+        <input id="submit" type="submit" value="Submit"/>
+    </form>
+</div>
+</body>
+</html>

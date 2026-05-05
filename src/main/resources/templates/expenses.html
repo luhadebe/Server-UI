@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+        layout:decorate="~{/layout.html}">
+<head></head>
+<body>
+<div layout:fragment="contents">
+    <section class="expenseList">
+        <h2>My Expenses</h2>
+        <a id="add_expense" href="/newexpense">Add a new expense</a>
+        <p id="no_expenses" th:if="${expensesPaid}">You don't have any expenses!</p>
+    </section>
+    <table th:unless="${expensesPaid}">
+        <thead>
+        <tr>
+            <th>When</th>
+            <th>What</th>
+            <th>Amount Spent</th>
+            <th>Payments Requested</th>
+            <th>Payments Received</th>
+            <th>Nett Expense</th>
+        </tr>
+        </thead>
+        <tbody >
+        <th:block th:each="expense : ${expenses}">
+            <tr>
+                <td th:id="'date_' + ${expense.id}" th:text="${expense.date}"></td>
+                <td >
+                    <a th:id="'payment_request_' + ${expense.id}" th:href="'/paymentrequest?expenseId=' + ${expense.id}"> <!-- Replace '/your/target/url/' with the actual URL -->
+                        <span th:text="${expense.description}"></span>
+                    </a>
+                </td>
+                <td th:id="'amount_' + ${expense.id}" th:text="${expense.amount}"></td>
+                <td th:id="'request_' + ${expense.id}" th:text="${expense.totalAmountOfPaymentsRequested()}"></td>
+                <td th:id="'received_' + ${expense.id}" th:text="${expense.totalAmountForPaymentsReceived()}"></td>
+                <td th:id="'nett_' + ${expense.id}" th:text="${expense.amountLessPaymentsReceived()}"></td>
+            </tr>
+        </th:block>
+        <tr>
+            <td colspan="6"><hr></td>
+        </tr>
+
+        <tr>
+            <td colspan="5"> Total Expenses</td>
+            <td id="grand_total" th:text="${grand_total}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+
+</html>
